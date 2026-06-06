@@ -159,3 +159,35 @@ it('muestra mensaje de error cuando la API falla', async () => {
 });
 
 ```
+## Posibles ajustes
+
+El error en `src/components/UserProfile.test.tsx` (y posiblemente en la integración con tu editor/IDE) se debía a dos motivos principales:
+
+1. **Falta de integración de tipos de `@testing-library/jest-dom` con Vitest:**
+   En [setup.ts](src/test/setup.ts) se estaba haciendo `expect.extend(matchers)` manualmente, pero esto no registraba correctamente los tipos en TypeScript/IDE para el método `.toBeInTheDocument()`. Lo hemos solucionado importando directamente `@testing-library/jest-dom/vitest`, que extiende automáticamente los métodos de aserción (`Assertion`) de Vitest.
+
+2. **Ausencia de un archivo de configuración de TypeScript (`tsconfig.json`):**
+   El proyecto contenía archivos `.ts` y `.tsx`, pero no tenía un archivo `tsconfig.json` en la raíz. Sin este archivo, tu editor/IDE no sabe cómo procesar la sintaxis de JSX (`react-jsx`), resolver importaciones de TypeScript ni cargar los tipos globales como `vitest/globals` y `@testing-library/jest-dom`.
+3. Para instalar la dependencia de desarrollo `typescript` utilizando `pnpm`, ejecuté el siguiente comando en la terminal:
+
+```bash
+pnpm add -D typescript
+```
+
+El parámetro `-D` (o `--save-dev`) le indica a `pnpm` que guarde el paquete dentro de la sección `"devDependencies"` de tu [package.json](package.json), ya que TypeScript solo se necesita durante el desarrollo (compilación, linting y tipado) y no en producción.
+
+Una vez instalado, para validar y verificar que el compilador no encuentre ningún error de tipado en el proyecto, ejecuté:
+
+```bash
+pnpm exec tsc --noEmit
+```
+
+* **`pnpm exec`**: Permite ejecutar binarios locales de paquetes instalados en `node_modules` (en este caso, el compilador de TypeScript `tsc`).
+* **`--noEmit`**: Le indica al compilador que solo realice la validación de tipos y muestre los errores en consola, sin generar los archivos compilados `.js` de salida.
+
+### Cambios realizados:
+* He modificado [setup.ts](src/test/setup.ts) para usar la integración nativa de tipos de `@testing-library/jest-dom/vitest` y he eliminado las variables sin usar.
+* He creado un archivo [tsconfig.json](/tsconfig.json) en la raíz del proyecto configurado adecuadamente para React + Vite + Vitest.
+* He instalado la dependencia de desarrollo `typescript` utilizando `pnpm` para que el compilador y validador de tipos funcionen correctamente.
+
+Todos los tests pasan con éxito (`pnpm test`) y la compilación/verificación de tipos finaliza sin errores (`pnpm exec tsc --noEmit`).
