@@ -189,3 +189,57 @@ export default function App() {
 4. Escribiste **JSX** puro y limpio, usando **Componentes**, pasando **Props** e iterando listas con `.map()`.
 
 ¡Este es el flujo de trabajo de un profesional en 2024/2026! Juega un poco con estos códigos en tu `App.jsx`. Cuando te sientas cómodo construyendo vistas estáticas con componentes, avísame y pasaremos a la **Fase 2: Interactividad**, donde reemplazaremos el viejo `$().on('click')` con los **Hooks de React 19**.
+
+¡Excelente aporte! Configurar tu editor de código adecuadamente es como pasar de usar un destornillador manual a un taladro eléctrico. Dado que estás usando herramientas de código abierto y privacidad, apostar por **Open VSX** (el registro de extensiones open-source usado por editores como VSCodium o Cursor) es una gran decisión.
+
+Vamos a insertar un paso intermedio en nuestra ruta, justo después de instalar tu stack y antes de empezar a programar.
+
+---
+
+### Paso 0.5: Equipando tu Editor (Tus nuevas herramientas en Open VSX)
+
+**La Analogía con jQuery:** Antes, tu editor era básicamente un bloc de notas glorificado donde tú debías recordar cerrar cada etiqueta `</div>` y revisar que no faltara un punto y coma. Ahora, tu editor se convierte en un "Asistente Senior" que escribe por ti y te corrige en tiempo real.
+
+Busca e instala estas extensiones directamente en el panel de extensiones de tu editor (todas están disponibles en el registro de Open VSX). Las incluyo con su ID exacto para que no te confundas con clones:
+
+* **1. ESLint (`dbaeumer.vscode-eslint`)**
+* **¿Por qué la necesitas?** Obligatoria para el stack que elegimos. Dado que instalaste ESLint con `pnpm`, esta extensión es la que conecta esa herramienta con tu editor. En lugar de enterarte de tus errores en la terminal, te subrayará en rojo tus fallos en React *mientras escribes*.
+
+
+* **2. Prettier - Code formatter (`esbenp.prettier-vscode`)**
+* **¿Por qué la necesitas?** En React, el HTML (JSX) y el JavaScript viven juntos, lo que puede hacer que el código se vea desordenado muy rápido. Prettier acomoda tus tabulaciones, saltos de línea y comillas mágicamente cada vez que guardas el archivo (Ctrl+S). *Nota: Asegúrate de configurarlo como tu formateador predeterminado.*
+
+
+* **3. ES7+ React/Redux/React-Native snippets (`dsznajder.es7-react-js-snippets`)**
+* **¿Por qué la necesitas?** Es la extensión más descargada para React. En lugar de escribir toda la estructura de un componente funcional manualmente, simplemente escribes `rfc` (React Functional Component) y presionas Tabulador. ¡Boom! Te crea toda la plantilla del componente al instante.
+
+
+* **4. Auto Rename Tag (`formulahendry.auto-rename-tag`)**
+* **¿Por qué la necesitas?** Escribir JSX implica manipular muchas etiquetas HTML. Si tienes un `<div>` y decides que ahora debe ser un `<section>`, al cambiar la etiqueta de apertura, esta extensión cambia automáticamente la de cierre. Te ahorrará horas de buscar etiquetas desparejadas.
+
+
+* **5. Vite (`antfu.vite`)**
+* **¿Por qué la necesitas?** Creada por uno de los core-team de Vite (Anthony Fu). Te permite iniciar el servidor, inspeccionar tu configuración de `vite.config.js` y manejar tu proyecto de Vite directamente desde la barra de estado de tu editor sin tener que escribir comandos en la terminal todo el tiempo.
+
+
+
+---
+
+### Un pequeño truco de configuración (Settings.json)
+
+Para que la magia funcione sola, abre la configuración de tu editor (busca "Preferences: Open Settings (JSON)") y asegúrate de tener estas líneas:
+
+```json
+{
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit"
+  }
+}
+
+```
+
+*Esto hará que al presionar "Guardar", Prettier ordene tu código visualmente y ESLint corrija automáticamente las malas prácticas que pueda (como variables sin usar).*
+
+Teniendo ya tu stack levantado con Vite + pnpm, tu mente entendiendo el Virtual DOM, y ahora tu editor armado hasta los dientes con estas extensiones... tienes literalmente el entorno de desarrollo que usamos los profesionales en el día a día.
