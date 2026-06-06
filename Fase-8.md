@@ -35,39 +35,26 @@ pnpm add -D tailwindcss @tailwindcss/vite
 
 # O Tailwind v3 (más documentación disponible aún)
 pnpm add -D tailwindcss postcss autoprefixer
-npx tailwindcss init -p
 ```
 
-**Para Tailwind v3, configura `tailwind.config.js`:**
+**Para Tailwind v4, configura `vite.config.js`:**
 ```js
-/** @type {import('tailwindcss').Config} */
-export default {
-  content: [
-    "./index.html",
-    "./src/**/*.{js,ts,jsx,tsx}",  // 👈 Crítico: dónde buscar clases
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'   // 👈 agrega esto
+
+export default defineConfig({
+  plugins: [
+    react(),
+    tailwindcss(),   // 👈 y esto
   ],
-  theme: {
-    extend: {
-      // Aquí extiendes el sistema de diseño base
-      colors: {
-        brand: {
-          50:  '#eff6ff',
-          500: '#3b82f6',
-          600: '#2563eb',
-          900: '#1e3a8a',
-        }
-      }
-    },
-  },
-  plugins: [],
-}
+})
 ```
 
-**Agrega las directivas en `src/index.css`:**
+
+**En `src/index.css`:**  borra todo lo que haya y pon solo esto:
 ```css
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
 
 /* Tus estilos globales van DESPUÉS */
 ```
