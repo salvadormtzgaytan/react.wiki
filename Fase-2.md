@@ -221,6 +221,178 @@ export default function EnfoqueInput() {
 }
 
 ```
+Decirle a un Jr. que viene de jQuery "simplemente únelos" es como darle tres motores diferentes y decirle "ahora arma un coche".
+
+En jQuery, "unir" funcionalidades distintas en una misma página significaba tener cuidado de que tus variables no chocaran, que tus selectores `$('.btn')` no activaran el botón equivocado, y tener un `scripts.js` de 1000 líneas.
+
+En React, a esto se le llama **Composición de Componentes**. Es el arte de tomar pequeños bloques de LEGO independientes y ensamblarlos en una placa base para formar algo más grande.
+
+Vamos a ver exactamente **cómo se unen** estos tres componentes en tu proyecto Vite. Te enseñaré la forma profesional de hacerlo: separándolos en archivos para mantener tu código limpio.
+
+---
+
+### Paso 1: Organizar tus piezas de LEGO (Crear carpetas)
+
+Nunca escribimos todo en `App.jsx`. Vamos a crear una carpeta para guardar nuestras piezas.
+Dentro de tu proyecto, ve a la carpeta `src/` y crea una nueva carpeta llamada `components/`.
+
+Tu estructura se verá así:
+
+```text
+src/
+ ├── components/       <-- ¡Nueva carpeta!
+ │    ├── Contador.jsx
+ │    ├── Formulario.jsx
+ │    └── ListaUsuarios.jsx
+ ├── App.jsx
+ └── main.jsx
+
+```
+
+---
+
+### Paso 2: Crear las piezas independientes
+
+Vamos a crear los 3 archivos dentro de la carpeta `src/components/`. Nota cómo cada archivo tiene la palabra mágica **`export default`** al principio. Esto le dice a Vite: *"Permite que este componente pueda ser usado en otros archivos"*.
+
+**1. Archivo: `src/components/Contador.jsx**`
+
+```jsx
+import { useState } from 'react';
+
+export default function Contador() {
+  const [contador, setContador] = useState(0); 
+
+  return (
+    <div style={{ border: '1px solid #ccc', padding: '15px', marginBottom: '15px' }}>
+      <h2>1. El Contador</h2>
+      <p>Valor actual: {contador}</p>
+      <button onClick={() => setContador(contador + 1)}>Sumar +1</button>
+    </div>
+  );
+}
+
+```
+
+**2. Archivo: `src/components/Formulario.jsx**`
+
+```jsx
+import { useState } from 'react';
+
+export default function Formulario() {
+  const [texto, setTexto] = useState("");
+
+  const manejarEnvio = (e) => {
+    e.preventDefault();
+    alert(`Enviado: ${texto}`);
+    setTexto(""); 
+  };
+
+  return (
+    <div style={{ border: '1px solid #ccc', padding: '15px', marginBottom: '15px' }}>
+      <h2>2. El Formulario</h2>
+      <form onSubmit={manejarEnvio}>
+        <input 
+          type="text" 
+          value={texto} 
+          onChange={(e) => setTexto(e.target.value)} 
+          placeholder="Escribe algo..."
+        />
+        <button type="submit" style={{ marginLeft: '10px' }}>Enviar</button>
+      </form>
+      <p>Escribiendo: {texto}</p>
+    </div>
+  );
+}
+
+```
+
+**3. Archivo: `src/components/ListaUsuarios.jsx**`
+
+```jsx
+import { useState, useEffect } from 'react';
+
+export default function ListaUsuarios() {
+  const [usuarios, setUsuarios] = useState([]);
+  const [cargando, setCargando] = useState(true);
+
+  useEffect(() => {
+    fetch('https://jsonplaceholder.typicode.com/users')
+      .then(respuesta => respuesta.json())
+      .then(datos => {
+        // Solo tomamos los primeros 3 para no hacer la lista enorme
+        setUsuarios(datos.slice(0, 3)); 
+        setCargando(false);
+      });
+  }, []);
+
+  return (
+    <div style={{ border: '1px solid #ccc', padding: '15px' }}>
+      <h2>3. Lista de la API</h2>
+      {cargando ? (
+        <p>Cargando datos...</p>
+      ) : (
+        <ul>
+          {usuarios.map(usuario => (
+            <li key={usuario.id}>{usuario.name}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+```
+
+---
+
+### Paso 3: El Ensamblaje Final en `App.jsx`
+
+Aquí es donde ocurre la magia. Vamos a ir a nuestro archivo `src/App.jsx`.
+Para usar nuestros componentes, necesitamos **importarlos** (traerlos de sus archivos) y luego **renderizarlos** (escribirlos como si fueran etiquetas HTML).
+
+Borra todo lo que tengas en `App.jsx` y pon esto:
+
+```jsx
+// 1. IMPORTAMOS LAS PIEZAS DE LEGO
+// El editor (si instalaste las extensiones) a veces hace esto por ti automáticamente al escribir <Contador>
+import Contador from './components/Contador';
+import Formulario from './components/Formulario';
+import ListaUsuarios from './components/ListaUsuarios';
+
+export default function App() {
+  return (
+    // En React, debes devolver un solo "contenedor padre". 
+    // Usamos un div principal para envolver todo.
+    <div style={{ fontFamily: 'sans-serif', maxWidth: '600px', margin: '0 auto', padding: '20px' }}>
+      
+      <h1 style={{ textAlign: 'center' }}>Mi Dashboard en React</h1>
+      <p style={{ textAlign: 'center', color: 'gray' }}>Ensamblando piezas independientes</p>
+
+      {/* 2. ENSAMBLAMOS LAS PIEZAS */}
+      {/* ¡Mira qué limpio queda el código principal! Ocultamos toda la lógica compleja dentro de cada archivo */}
+      
+      <Contador />
+      
+      <Formulario />
+      
+      <ListaUsuarios />
+
+    </div>
+  );
+}
+
+```
+
+### El gran momento "¡Ajá!" para el desarrollador de jQuery:
+
+Si guardas todos los archivos y miras tu navegador, verás los tres bloques funcionando perfectamente. Pero fíjate en lo más importante:
+
+* **Aislamiento Total:** Si haces clic 50 veces en el botón del `Contador`, el componente `ListaUsuarios` no se entera, no se vuelve a dibujar y no vuelve a llamar a la API.
+* **Cero colisiones:** En jQuery, si tuvieras dos formularios en la misma página, tendrías que asegurarte de que sus inputs tuvieran IDs diferentes (`#input1`, `#input2`). En React, la variable `texto` que vive en el `Formulario` está "encerrada" en su propio mundo. Podrías poner 5 `<Formulario />` en `App.jsx` y **cada uno funcionaría de forma independiente sin mezclar sus textos**.
+
+A esto nos referimos con la "Componentización". Tu `App.jsx` ya no es un espagueti de lógica; es simplemente el lugar donde decides en qué orden aparecen las cosas en la pantalla.
+
 
 ---
 
