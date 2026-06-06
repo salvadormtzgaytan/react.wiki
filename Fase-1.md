@@ -241,8 +241,11 @@ Para que la magia funcione sola, abre la configuración de tu editor (busca "Pre
   "editor.formatOnSave": true,
   "editor.defaultFormatter": "esbenp.prettier-vscode",
   "editor.codeActionsOnSave": {
-    "source.fixAll.eslint": "explicit"
-  }
+    "source.fixAll.eslint": "explicit",
+  },
+  "vite.buildCommand": "pnpm run build",
+  "vite.devCommand": " pnpm dev",
+  "editor.linkedEditing": true,
 }
 
 ```
