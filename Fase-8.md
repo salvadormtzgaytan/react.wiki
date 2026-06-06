@@ -33,8 +33,6 @@ Tailwind CSS es un framework **utility-first**: en lugar de escribir clases sem�
 # Instalar Tailwind v4 (la versión moderna sin archivo de configuración extenso)
 pnpm add -D tailwindcss @tailwindcss/vite
 
-# O Tailwind v3 (más documentación disponible aún)
-pnpm add -D tailwindcss postcss autoprefixer
 ```
 
 **Para Tailwind v4, configura `vite.config.js`:**
