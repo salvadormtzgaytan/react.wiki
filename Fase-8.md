@@ -32,8 +32,13 @@ Tailwind CSS es un framework **utility-first**: en lugar de escribir clases sem�
 ```bash
 # Instalar Tailwind v4 (la versión moderna sin archivo de configuración extenso)
 pnpm add -D tailwindcss @tailwindcss/vite
-
+pnpm add clsx tailwind-merge
+pnpm add -D @testing-library/user-event
 ```
+**¿Por qué son críticos?**
+
+* **@testing-library/user-event** — simula interacciones reales del usuario (typing, clicks, focus). Sin él no puedes testear formularios, todos los tests del temario lo usan.
+* **clsx + tailwind-merge** — la función cn() que usamos en Button.jsx, Input.jsx y todos los componentes de UI los necesita.
 
 **Para Tailwind v4, configura `vite.config.js`:**
 ```js
@@ -48,13 +53,54 @@ export default defineConfig({
   ],
 })
 ```
-
-
 **En `src/index.css`:**  borra todo lo que haya y pon solo esto:
 ```css
 @import "tailwindcss";
 
 /* Tus estilos globales van DESPUÉS */
+```
+### El package.json final correcto sería:
+```json
+{
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "eslint .",
+    "preview": "vite preview",
+    "test": "vitest",
+    "test:coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "^5.101.0",
+    "clsx": "^2.1.1",
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6",
+    "react-router-dom": "^7.17.0",
+    "tailwind-merge": "^3.3.1",
+    "zustand": "^5.0.14"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@tailwindcss/vite": "^4.3.0",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.2",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.1",
+    "@vitest/coverage-v8": "^4.1.8",
+    "eslint": "^10.3.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.2",
+    "globals": "^17.6.0",
+    "jsdom": "^29.1.1",
+    "msw": "^2.14.6",
+    "tailwindcss": "^4.3.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.0.12",
+    "vitest": "^4.1.8"
+  }
+}
 ```
 
 ### 8.0.3 — Patrones clave de Tailwind que usarás en el CRUD
