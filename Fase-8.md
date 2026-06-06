@@ -1,33 +1,59 @@
 # Fase 8: CRUD Completo con FakeStore API + Tailwind CSS + Testing
 
-> **Nivel:** Intermedio-Avanzado | **Prerequisito:** Fases 1–7 completadas  
+> **Nivel:** Intermedio | **Prerequisito:** Fases 1–7 completadas  
 > **Repositorio de práctica:** [salvadormtzgaytan/react](https://github.com/salvadormtzgaytan/react)  
 > **API:** [fakestoreapi.com](https://fakestoreapi.com)
 
 ---
 
-## 🎯 Objetivo de la Fase
+## 🎯 Qué vamos a construir
 
-Construir un módulo de administración de productos con CRUD completo, integrando todas las herramientas y patrones vistos en las fases anteriores bajo una arquitectura limpia, escalable y cubierta por tests.
+Un módulo para administrar productos: ver la lista, agregar uno nuevo, editar uno existente y eliminar. Las operaciones se guardan en una API real (FakeStore API).
+
+Al final de esta fase tendrás:
+- Una pantalla con grid de productos cargados desde una API
+- Formulario de creación y edición en un modal
+- Confirmación antes de eliminar
+- Filtrado por categoría
+- Tests automáticos para cada capa del código
 
 ---
 
-## 📦 8.0 — Subtema: Tailwind CSS — Filosofía y Setup
+## 📦 8.0 — Tailwind CSS: estilos sin salir del JSX
 
-> **Por qué antes de tocar el CRUD:** Tailwind cambia la forma en que piensas el estilo. Entenderlo primero evita mezclar paradigmas.
+> Tailwind cambia la forma en que piensas el estilo. Entenderlo antes de tocar el CRUD evita mezclar dos formas de trabajar.
 
-### 8.0.1 — ¿Qué es Tailwind y por qué importa?
+### 8.0.1 — ¿Qué es Tailwind?
 
-Tailwind CSS es un framework **utility-first**: en lugar de escribir clases semánticas (`.button-primary`), usas clases atómicas que describen exactamente qué hace cada estilo (`bg-blue-600 text-white rounded-lg px-4 py-2`).
+Con CSS tradicional escribes clases con nombres semánticos y luego defines sus estilos en un archivo `.css` separado:
 
-**Ventajas reales:**
+```css
+/* styles.css */
+.boton-primario {
+  background-color: #2563eb;
+  color: white;
+  border-radius: 8px;
+  padding: 8px 16px;
+}
+```
 
-- Eliminas el "naming problem" de CSS (¿cómo llamo esta clase?).
-- El CSS final es pequeño porque solo incluye lo que usas (PurgeCSS automático en v4).
-- La consistencia visual viene del sistema de diseño integrado (espaciado, colores, tipografía).
-- Colocación: el estilo vive junto al markup, no en un archivo separado.
+Tailwind hace lo contrario: aplicas clases atómicas directamente en el elemento, y cada clase hace exactamente una cosa:
 
-**La curva de aprendizaje:** Los primeros días el JSX se ve verboso. A la semana te preguntas cómo viviste sin esto.
+```jsx
+<button className="bg-blue-600 text-white rounded-lg px-4 py-2">
+  Guardar
+</button>
+```
+
+No hay un archivo CSS separado. El estilo está junto al elemento.
+
+**Ventajas en la práctica:**
+
+- No tienes que inventar nombres de clases (¿`.boton-primario`? ¿`.btn-save`? ¿`.primary-action`?).
+- El CSS final solo incluye las clases que realmente usas — no hay código muerto.
+- La consistencia viene del sistema de diseño de Tailwind: la escala de colores, espaciado y tipografía ya está definida.
+
+**La curva de aprendizaje:** Los primeros días el JSX se ve muy cargado de clases. A los pocos días te acostumbras y dejas de querer volver a los archivos `.css` separados.
 
 ### 8.0.2 — Instalación en el proyecto existente
 
@@ -124,7 +150,7 @@ export default defineConfig({
 }
 ```
 
-### 8.0.4 — Patrones clave de Tailwind que usarás en el CRUD
+### 8.0.4 — Patrones de Tailwind que usarás en el CRUD
 
 | Patrón           | Clases ejemplo                                        | Cuándo usarlo              |
 | ---------------- | ----------------------------------------------------- | -------------------------- |
@@ -175,9 +201,11 @@ export function cn(...inputs) {
 >
 ```
 
-### 8.0.5 — Componentes base reutilizables con Tailwind
+### 8.0.5 — Componentes base reutilizables
 
-Antes de construir el CRUD crea tu "design system" mínimo. Estos son los componentes reales del proyecto:
+Antes de construir el CRUD, crea los componentes de interfaz que vas a reusar en toda la app. En jQuery harías un `$.fn.plugin` o copiarías HTML; en React haces componentes con props.
+
+Estos son los componentes reales del proyecto:
 
 **`src/components/ui/Button.jsx`** — variantes + tamaños + estado loading:
 
@@ -303,9 +331,9 @@ export default function Toast({ message, type = "success" }) {
 
 ---
 
-## 🔧 8.1 — Arquitectura del módulo CRUD
+## 🔧 8.1 — Cómo está organizado el módulo
 
-> **Concepto reforzado:** Separación de responsabilidades. Los componentes no hablan con la API directamente.
+> En jQuery era normal poner el `$.ajax` directamente en el evento del botón. En React separamos el código en capas para que sea fácil de mantener y testear.
 
 ### 8.1.1 — Estructura de archivos real del proyecto
 
@@ -348,20 +376,24 @@ src/
     └── setup.ts                     ← setup global: MSW + jest-dom
 ```
 
-### 8.1.2 — Por qué esta arquitectura
+### 8.1.2 — Por qué esta separación
 
-- **`services/`** — aísla la API. Si cambias de FakeStore a tu propio backend, solo tocas un archivo.
-- **`hooks/useProducts.js`** — concentra todo el estado: loading, error, datos, operaciones CRUD. Los componentes solo reciben datos y llaman funciones.
-- **`mocks/`** — MSW intercepta fetch a nivel de red, lo que hace los tests fieles a la realidad sin tocar código de producción.
+- **`services/`** — todas las llamadas a la API en un solo lugar. Si cambias de FakeStore a tu propio backend, solo modificas este archivo.
+- **`hooks/useProducts.js`** — toda la lógica de estado: loading, error, lista de productos, funciones para crear/editar/eliminar. Los componentes no saben cómo funciona la API, solo llaman funciones.
+- **`mocks/`** — MSW simula la API en los tests para que no dependan de internet.
+
+> **Comparación con jQuery:** antes era común tener el `$.ajax` dentro del `click`, el `html()` para actualizar la UI y el manejo de errores todo mezclado en el mismo bloque. Esta separación hace que cada parte sea testeable por separado.
 
 ---
 
-## 🌐 8.2 — Capa de Servicios
+## 🌐 8.2 — Capa de Servicios: las llamadas a la API
+
+En jQuery hacías el fetch directamente donde lo necesitabas. Aquí lo centralizamos en funciones independientes. Cada función sabe la URL, el método HTTP y cómo manejar errores.
 
 **`src/services/productsService.js`**
 
 ```js
-// Módulo ES puro — funciones, no clase. Facilita el mock en tests (vi.mock).
+// Funciones puras — reciben datos, devuelven datos. Sin estado interno.
 const BASE_URL = "https://fakestoreapi.com";
 
 async function fetchWithError(url, options = {}) {
@@ -431,7 +463,9 @@ export async function deleteProduct(id) {
 
 ## 🪝 8.3 — Custom Hook: useProducts
 
-> **Mejoras vs. el patrón básico:** `useRef` para la categoría activa, cleanup con `cancelled` flag, y todas las operaciones CRUD usan `setState(prev => ...)` para evitar closures obsoletas.
+> **¿Qué es un custom hook?** En React, un "hook" es una función que te da acceso al estado y al ciclo de vida del componente. Los hooks que empiezan con `use` y que React provee (`useState`, `useEffect`, etc.) son hooks built-in. Un "custom hook" es una función que tú creas, que también empieza con `use`, y que puede usar esos hooks adentro. Es la forma de extraer lógica reutilizable de tus componentes — como un helper en jQuery, pero con acceso al estado de React.
+
+> En este caso `useProducts` contiene toda la lógica del CRUD: hacer fetch al montar, loading, error, y las funciones para crear/editar/eliminar. El componente solo lo llama y usa lo que necesita.
 
 **`src/hooks/useProducts.js`**
 
@@ -590,17 +624,19 @@ export function useProducts() {
 
 **¿Por qué `useRef` para la categoría?**
 
-Si guardáramos `selectedCategory` como estado y lo leyéramos dentro del efecto, necesitaríamos agregarlo al array de dependencias, lo que haría que el efecto se re-ejecute cada vez que cambia — produciendo loops o fetches dobles. El ref no causa re-renders y persiste entre renders sin ser una dependencia del efecto.
+Piensa en un `ref` como una variable que persiste entre renders pero que cuando cambia no provoca un re-render. Si guardáramos la categoría como estado y la leyéramos dentro del `useEffect`, React la vería como dependencia y volvería a ejecutar el efecto cada vez que cambia — lo que podría causar fetches duplicados. El `ref` evita ese problema.
 
-**¿Por qué `setState(prev => ...)` en lugar de leer `state.products`?**
+**¿Por qué `setState(prev => ...)` en lugar de `setState({ ...state, products: [...] })`?**
 
-Los callbacks de `useCallback` con `[]` capturan el state en el momento de creación. Si actualizas con `setState({ ...state, products: [...] })`, estarías usando el estado viejo (closure obsoleta). Con `setState(prev => ...)` siempre tienes el valor más reciente, sin necesidad de agregar `state` a las dependencias.
+Cuando usas `useCallback` con dependencias vacías `[]`, la función se crea una sola vez y "congela" los valores de estado que tenía en ese momento. Si lees `state.products` directo, estarías usando una versión vieja del estado. Con `setState(prev => ...)` siempre recibes el valor más reciente, sin importar cuándo se ejecuta la función.
 
 ---
 
-## 🖥️ 8.4 — Componentes de UI
+## 🖥️ 8.4 — Componentes
 
-### 8.4.1 — ProductsPage (orquestador)
+### 8.4.1 — ProductsPage: el componente orquestador
+
+En jQuery, una página como esta tendría todo en un archivo: los eventos, los templates, las llamadas AJAX. En React, `ProductsPage` solo se encarga de decidir **qué se muestra y qué acción ejecutar**. La lógica está en el hook, la UI en los componentes hijos.
 
 **`src/pages/ProductsPage.jsx`**
 
@@ -732,7 +768,9 @@ export default function ProductsPage() {
 }
 ```
 
-### 8.4.2 — ProductList (READ) + skeleton
+### 8.4.2 — ProductList: la lista de productos con skeleton de carga
+
+En lugar de mostrar un spinner genérico, el componente muestra tarjetas "fantasma" con `animate-pulse` de Tailwind mientras carga. Es mejor UX y es fácil de implementar.
 
 **`src/components/products/ProductList.jsx`**
 
@@ -793,7 +831,7 @@ export default function ProductList({ products, loading, onEdit, onDelete }) {
 }
 ```
 
-### 8.4.3 — ProductCard
+### 8.4.3 — ProductCard: la tarjeta individual
 
 **`src/components/products/ProductCard.jsx`**
 
@@ -846,7 +884,7 @@ export default function ProductCard({ product, onEdit, onDelete }) {
 }
 ```
 
-### 8.4.4 — ProductFilters
+### 8.4.4 — ProductFilters: filtrado por categoría
 
 **`src/components/products/ProductFilters.jsx`**
 
@@ -889,9 +927,11 @@ export default function ProductFilters({ categories, selected, onSelect }) {
 }
 ```
 
-### 8.4.5 — ProductForm (CREATE + UPDATE)
+### 8.4.5 — ProductForm: crear y editar
 
-> **Mejora clave vs. el patrón básico:** inicialización con función lazy `useState(() => buildInitialValues(product))` en lugar de `useEffect` + `setValues`. Esto elimina un render extra y evita parpadeos del formulario al abrir el modal de edición.
+El mismo formulario sirve para crear y editar. Si recibe la prop `product`, pre-carga los campos con sus datos. Si no recibe nada, los campos quedan vacíos.
+
+> **Inicialización lazy:** en lugar de usar `useEffect` para cargar los datos del producto en el formulario (lo que causaría un render extra y un parpadeo visible), usamos la forma de inicialización lazy de `useState`: `useState(() => buildInitialValues(product))`. La función se ejecuta una sola vez al montar el componente, con los datos correctos desde el inicio.
 
 **`src/components/products/ProductForm.jsx`**
 
@@ -1067,7 +1107,7 @@ export default function ProductForm({ product, onSubmit, onClose, loading }) {
 }
 ```
 
-### 8.4.6 — ProductDeleteModal (DELETE)
+### 8.4.6 — ProductDeleteModal: confirmación antes de eliminar
 
 **`src/components/products/ProductDeleteModal.jsx`**
 
@@ -1118,15 +1158,22 @@ export default function ProductDeleteModal({
 }
 ```
 
-> **`role="alertdialog"` vs `role="dialog"`:** Usa `alertdialog` cuando el modal requiere una respuesta inmediata del usuario (como confirmar una eliminación destructiva). Para formularios normales usa `dialog`.
+> **`role="alertdialog"` vs `role="dialog"`:** Son atributos de accesibilidad. `alertdialog` le dice a los lectores de pantalla que este modal requiere atención inmediata (como confirmar eliminar algo). Para formularios normales usa `dialog`.
 
 ---
 
-## 🧪 8.5 — Testing
+## 🧪 8.5 — Tests automáticos
 
-### 8.5.1 — Setup real del proyecto
+> **¿Por qué testear?** En jQuery era común abrir el navegador y probar a mano. El problema es que cuando agregas código nuevo, no sabes si rompiste algo que antes funcionaba. Los tests automáticos verifican eso por ti en segundos.
 
-El proyecto usa **MSW** como capa de intercepción de red y **Vitest** como runner. El setup está en `src/test/setup.ts`:
+### 8.5.1 — Cómo está configurado el proyecto de tests
+
+El proyecto usa:
+- **Vitest** como runner de tests (similar a Jest, pero integrado con Vite)
+- **React Testing Library** para montar componentes y buscar elementos como lo haría un usuario
+- **MSW** para interceptar las peticiones de red y devolver datos falsos sin tocar internet
+
+El archivo de configuración es `src/test/setup.ts` y se ejecuta antes de cada test:
 
 ```ts
 // src/test/setup.ts
@@ -1168,9 +1215,11 @@ export const handlers = [
 ];
 ```
 
-> **Estrategia de mocking:** Para los tests de `productsService` se usa `vi.stubGlobal("fetch", mockFetch)` y se cierra MSW en ese archivo (`server.close()`), ya que testear la capa de servicios implica verificar exactamente qué se le pasa a `fetch`. Para el hook y los componentes se mockea el módulo completo con `vi.mock()`.
+> **Estrategia de mocking:** Para los tests de `productsService` se reemplaza `fetch` con una función falsa (`vi.stubGlobal`) y se cierra MSW, porque queremos verificar exactamente qué URL y parámetros se le pasan a `fetch`. Para el hook y los componentes se mockea el módulo completo con `vi.mock()` — así los tests no dependen de la red para nada.
 
-### 8.5.2 — Test de la capa de servicios
+### 8.5.2 — Tests de la capa de servicios
+
+Verifican que cada función llama a la URL correcta, con el método HTTP correcto y el body correcto. Nada más. No les importa la UI ni el estado.
 
 **`src/__tests__/services/productsService.test.js`**
 
@@ -1312,9 +1361,11 @@ describe("productsService", () => {
 });
 ```
 
-### 8.5.3 — Test del Custom Hook
+### 8.5.3 — Tests del custom hook
 
-> **Nota importante:** El hook real usa `useRef` y `useEffect` con `cancelled` flag. Los tests siguen funcionando igual porque `vi.mock()` mockea el módulo entero y `act(async () => {})` espera a que todos los efectos y actualizaciones de estado se resuelvan.
+Verifican la lógica de estado: que al montar se carguen los productos, que agregar/editar/eliminar actualice la lista correctamente, que los errores queden en el estado.
+
+`act(async () => {})` es la forma de decirle a React Testing Library "espera a que todos los efectos y actualizaciones de estado terminen antes de hacer las verificaciones".
 
 **`src/__tests__/hooks/useProducts.test.js`**
 
@@ -1423,7 +1474,9 @@ describe("useProducts", () => {
 });
 ```
 
-### 8.5.4 — Test del componente ProductForm
+### 8.5.4 — Tests del componente ProductForm
+
+Simulan lo que haría un usuario: escribir en los campos, hacer clic en el botón, verificar que aparecen mensajes de error o que se llama a la función correcta.
 
 **`src/__tests__/components/ProductForm.test.jsx`**
 
@@ -1537,7 +1590,7 @@ describe("ProductForm", () => {
 });
 ```
 
-### 8.5.5 — Test de ProductDeleteModal
+### 8.5.5 — Tests del modal de eliminación
 
 **`src/__tests__/components/ProductDeleteModal.test.jsx`**
 
@@ -1614,9 +1667,11 @@ describe("ProductDeleteModal", () => {
 });
 ```
 
-### 8.5.6 — Test de integración: ProductsPage
+### 8.5.6 — Test de integración: ProductsPage completa
 
-> Este archivo está en `src/__tests__/components/ProductList.test.jsx` pero en realidad testea `ProductsPage` completa — es un test de integración que verifica el flujo UI→hook→servicio.
+Este test monta la página completa (con hook y servicios mockeados) y verifica el flujo de principio a fin: que los productos aparecen, que al hacer clic en "Nuevo Producto" se abre el modal, que los errores se muestran en pantalla.
+
+> El archivo se llama `ProductList.test.jsx` por razones históricas, pero en realidad testea `ProductsPage` completa.
 
 **`src/__tests__/components/ProductList.test.jsx`**
 
