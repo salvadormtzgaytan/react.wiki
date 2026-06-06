@@ -198,88 +198,118 @@ export default function Catalogo() {
 Abre tu `App.jsx` e importa estos dos componentes. Al hacer clic en el botón del `Catalogo`, ¡el `HeaderCarrito` se actualizará automáticamente aunque estén en partes completamente distintas de tu código!
 
 ---
+Vamos a resolver el problema de la **foto del usuario** que debe sincronizarse entre el Menú (el `nav` de tu `App.jsx`) y la página de `<Perfil />`.
 
-Vamos a resolver el problema de la **foto del usuario** que debe sincronizarse entre el `<Menu />` (arriba) y la página de `<Perfil />` (la ruta) usando Zustand.
+Aquí tienes los pasos exactos para integrar esto en tu proyecto manteniendo tu arquitectura.
 
-### Paso 1: Instalar y crear el Almacén (Store)
+### Paso 1: Instalar Zustand
 
-Zustand no necesita envolver tu app en proveedores gigantes (`Providers`). Solo necesitamos crear un archivo que actúe como nuestra "fuente de la verdad".
+En tu terminal, dentro de la carpeta del proyecto, ejecuta:
 
-Crea el archivo `src/store/userStore.js`:
+```bash
+pnpm add zustand
+
+```
+
+### Paso 2: Crear el "Almacén" (Store)
+
+Zustand no requiere "Providers" gigantes. Solo creamos un archivo que guarde los datos y las funciones para cambiarlos. Crea el archivo `src/store/userStore.js`:
 
 ```javascript
+// src/store/userStore.js
 import { create } from 'zustand';
 
-// 1. Definimos nuestro almacén global (store)
+// Definimos el almacén (store)
 export const useUserStore = create((set) => ({
   // Estado inicial
-  nombre: "Carlos Desarrollador",
+  nombre: "Carlos Jr.",
   fotoUrl: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80",
 
-  // Acciones (funciones) para modificar el estado
+  // Acciones (funciones para modificar el estado)
   cambiarFoto: (nuevaUrl) => set({ fotoUrl: nuevaUrl })
 }));
 
 ```
 
----
+### Paso 3: Extraer el Menú a un componente (Recomendado)
 
-### Paso 2: Usar el estado en el `<Menu />`
-
-Ahora, el `<Menu />` solo tiene que "suscribirse" a este almacén para leer la foto. No le importan las *props*.
+Para que tu `App.jsx` no sea un desorden, mueve el `<nav>` a su propio componente: `src/components/Menu.jsx`. Aquí **nos suscribimos** a Zustand:
 
 ```jsx
 // src/components/Menu.jsx
 import { Link } from 'react-router-dom';
-import { useUserStore } from '../store/userStore'; // Importamos nuestro store
+import { useUserStore } from '../store/userStore'; // Importamos el store
 
 export default function Menu() {
-  // Nos conectamos al almacén y extraemos lo que necesitamos
+  // Nos suscribimos SOLO a lo que necesitamos
   const nombre = useUserStore((state) => state.nombre);
   const fotoUrl = useUserStore((state) => state.fotoUrl);
 
   return (
-    <nav style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 20px', background: '#222', color: 'white' }}>
+    <nav style={{ padding: "15px", background: "#f0f0f0", marginBottom: "20px", display: "flex", justifyContent: "space-between" }}>
       <div>
-        <Link to="/" style={{ color: 'white', marginRight: '15px' }}>Inicio</Link>
-        <Link to="/perfil" style={{ color: 'white' }}>Mi Perfil</Link>
+        <Link to="/" style={{ marginRight: "15px", textDecoration: "none", color: "blue" }}>Ir a Inicio</Link>
+        <Link to="/perfil" style={{ textDecoration: "none", color: "blue" }}>Ir a Perfil</Link>
       </div>
-
-      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-        <span>{nombre}</span>
-        <img src={fotoUrl} alt="Avatar" style={{ width: '35px', height: '35px', borderRadius: '50%' }} />
-      </div>
+      {/* El Menú se actualiza solo cuando cambia la foto en el store */}
+      <img src={fotoUrl} alt="Avatar" style={{ width: "30px", height: "30px", borderRadius: "50%" }} />
     </nav>
   );
 }
 
 ```
 
----
+### Paso 4: Actualizar la página de `<Perfil />`
 
-### Paso 3: Cambiar el estado desde `<Perfil />`
-
-En la página de perfil, vamos a disparar una acción para cambiar la foto. Al llamar a `cambiarFoto` de Zustand, **todo componente que use ese dato (como nuestro Menu) se actualizará automáticamente**.
+Ahora, la página de Perfil no necesita recibir props. Simplemente le dice al `store` que cambie la foto:
 
 ```jsx
 // src/pages/Perfil.jsx
 import { useUserStore } from '../store/userStore';
 
 export default function Perfil() {
-  // Extraemos datos y la función para modificar el estado
   const fotoUrl = useUserStore((state) => state.fotoUrl);
   const cambiarFoto = useUserStore((state) => state.cambiarFoto);
 
-  const accionarCambio = () => {
-    const nuevaFoto = "https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?auto=format&fit=crop&w=150&q=80";
-    cambiarFoto(nuevaFoto); // Esto dispara la actualización global
-  };
+  const nuevaFoto = "https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?auto=format&fit=crop&w=150&q=80";
 
   return (
-    <div style={{ padding: '20px' }}>
-      <h2>Página de Perfil</h2>
-      <img src={fotoUrl} alt="Foto Grande" style={{ width: '150px', borderRadius: '50%' }} />
-      <button onClick={accionarCambio}>Cambiar Foto</button>
+    <div>
+      <h2>Mi Perfil 👤</h2>
+      <img src={fotoUrl} alt="Foto Grande" style={{ width: "100px", borderRadius: "50%" }} />
+      <br />
+      <button onClick={() => cambiarFoto(nuevaFoto)}>Cambiar foto</button>
+    </div>
+  );
+}
+
+```
+
+### Paso 5: El `App.jsx` limpio
+
+Ahora mira cómo tu archivo principal queda mucho más limpio y fácil de mantener:
+
+```jsx
+import { Routes, Route } from "react-router-dom";
+import Inicio from "./pages/Inicio";
+import Perfil from "./pages/Perfil";
+import Menu from "./components/Menu"; // Importamos nuestro componente extraído
+
+export default function App() {
+  return (
+    <div style={{ padding: "20px", fontFamily: "sans-serif" }}>
+      <h1>Mi Primera SPA en React 🚀</h1>
+      
+      {/* Usamos el componente Menu en lugar del código nav hardcodeado */}
+      <Menu />
+
+      <div style={{ border: "2px dashed gray", padding: "20px" }}>
+        <Routes>
+          <Route path="/" element={<Inicio />} />
+          <Route path="/perfil" element={<Perfil />} />
+          <Route path="*" element={<h2 style={{ color: "red" }}>404</h2>} />
+        </Routes>
+      </div>
     </div>
   );
 }
