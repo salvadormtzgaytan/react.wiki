@@ -287,7 +287,7 @@ Verás en la consola que el robot te dice: `✓ src/components/BotonSaludo.test.
 * **Empieza poco a poco:** No intentes cubrir el 100% de la aplicación mañana. Empieza probando los componentes más críticos (formularios, botones de acción).
 * **`screen.debug()`:** Si tu prueba falla y no sabes por qué, escribe `screen.debug()` antes del error. El terminal te imprimirá cómo está viendo el HTML tu prueba en ese momento.
 
-¡Excelente elección! Una vez que dominas el testing de componentes simples (como tu `BotonSaludo`), el siguiente gran paso para ser un desarrollador "Experto" es dominar el **testing de datos asíncronos**.
+Una vez que dominas el testing de componentes simples (como tu `BotonSaludo`), el siguiente gran paso para ser un desarrollador "Experto" es dominar el **testing de datos asíncronos**.
 
 Probar componentes que consumen APIs puede ser un dolor de cabeza si intentas usar una API real: tus tests serán lentos, inestables (si la API se cae, tu test falla) y difíciles de manejar (datos cambiantes, autenticación, límites de tasa).
 
