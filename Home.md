@@ -65,7 +65,7 @@ Para ser considerado un desarrollador Frontend Senior o Lead en el ecosistema Re
 
 * **React Native (Opcional):** Si quieres trasladar tus conocimientos de la web para crear aplicaciones nativas reales para iOS y Android usando los mismos componentes y lógica que ya aprendiste.
 
-# Fase 7: Testing de APIs con MSW (Mock Service Worker)
+### Fase 7: Testing de APIs con MSW (Mock Service Worker)
 ---
 
 ### Consejos para tu transición desde jQuery:
