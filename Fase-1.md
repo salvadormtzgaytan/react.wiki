@@ -203,7 +203,7 @@ Vamos a insertar un paso intermedio en nuestra ruta, justo después de instalar 
 
 ---
 
-### Paso 0.5: Equipando tu Editor (Tus nuevas herramientas en Open VSX)
+### Equipando tu Editor (Tus nuevas herramientas en Open VSX)
 
 **La Analogía con jQuery:** Antes, tu editor era básicamente un bloc de notas glorificado donde tú debías recordar cerrar cada etiqueta `</div>` y revisar que no faltara un punto y coma. Ahora, tu editor se convierte en un "Asistente Senior" que escribe por ti y te corrige en tiempo real.
 
