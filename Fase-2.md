@@ -255,7 +255,7 @@ src/
 
 Vamos a crear los 3 archivos dentro de la carpeta `src/components/`. Nota cómo cada archivo tiene la palabra mágica **`export default`** al principio. Esto le dice a Vite: *"Permite que este componente pueda ser usado en otros archivos"*.
 
-**1. Archivo: `src/components/Contador.jsx**`
+**1. Archivo: `src/components/Contador.jsx`**
 
 ```jsx
 import { useState } from 'react';
@@ -274,7 +274,7 @@ export default function Contador() {
 
 ```
 
-**2. Archivo: `src/components/Formulario.jsx**`
+**2. Archivo: `src/components/Formulario.jsx`**
 
 ```jsx
 import { useState } from 'react';
@@ -307,7 +307,7 @@ export default function Formulario() {
 
 ```
 
-**3. Archivo: `src/components/ListaUsuarios.jsx**`
+**3. Archivo: `src/components/ListaUsuarios.jsx`**
 
 ```jsx
 import { useState, useEffect } from 'react';
